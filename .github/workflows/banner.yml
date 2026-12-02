@@ -19,7 +19,7 @@ jobs:
           python3 - << 'EOF'
           from PIL import Image, ImageDraw
 
-          img = Image.open("assets/project-exe.png").convert("RGBA")
+          img = Image.open("project_exe.jpg").convert("RGBA")
           w, h = img.size
 
           # Detecta automaticamente os limites superior e inferior da arte branca
