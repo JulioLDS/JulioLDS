@@ -1,5 +1,5 @@
 <div align="center">
-  <img width="100%" src="./profile-card.svg" alt="Julio Lima - Analista e Desenvolvedor de Sistemas" />
+  <img src="project_exe.jpg" height="320" alt="PROJECT.EXE" />
 </div>
 
 <br/>
@@ -15,10 +15,15 @@
 
 <br/>
 
-<p align="center">
-  <img height="175" src="https://streak-stats.demolab.com?user=JulioLDS&locale=pt-br&mode=daily&background=08070f&border=262042&ring=8b5cf6&fire=22d3ee&currStreakNum=f8fafc&sideNums=f8fafc&currStreakLabel=c4b5fd&sideLabels=94a3b8&dates=64748b&border_radius=12&order=3" alt="streak graph" />
-  <img height="175" src="https://media.tenor.com/wbrWIlHcoSoAAAAM/computer-rage.gif" alt="computer rage gif" />
-</p>
+<div align="center">
+  <img width="100%" src="./profile-card.svg" alt="Julio Lima - Analista e Desenvolvedor de Sistemas" />
+</div>
+
+<br/>
+
+<div align="center">
+  <img height="180" src="https://media.tenor.com/wbrWIlHcoSoAAAAM/computer-rage.gif" alt="computer rage gif" />
+</div>
 
 <br/>
 
