@@ -9,16 +9,94 @@ permissions:
   contents: write
 
 jobs:
-  github-metrics:
+  build-langs:
     runs-on: ubuntu-latest
     steps:
-      - uses: lowlighter/metrics@latest
-        with:
-          filename: top-langs.svg
-          token: ${{ secrets.METRICS_TOKEN }}
-          user: JulioLDS
-          base: ""
-          plugin_languages: yes
-          plugin_languages_limit: 8
-          plugin_languages_sections: most-used
-          config_timezone: America/Sao_Paulo
+      - name: Baixar repositório
+        uses: actions/checkout@v4
+
+      - name: Gerar barra de linguagens
+        env:
+          GITHUB_TOKEN: ${{ secrets.GITHUB_TOKEN }}
+        run: |
+          python3 - << 'EOF'
+          import os, json, html, urllib.request
+
+          user = "JulioLDS"
+          token = os.environ["GITHUB_TOKEN"]
+          headers = {
+              "Authorization": f"Bearer {token}",
+              "Accept": "application/vnd.github+json",
+              "User-Agent": "top-langs-action"
+          }
+
+          def get_json(url):
+              req = urllib.request.Request(url, headers=headers)
+              with urllib.request.urlopen(req) as resp:
+                  return json.loads(resp.read().decode())
+
+          repos = get_json(f"https://api.github.com/users/{user}/repos?per_page=100&type=owner")
+          totals = {}
+          for r in repos:
+              if r.get("fork"):
+                  continue
+              langs = get_json(r["languages_url"])
+              for k, v in langs.items():
+                  totals[k] = totals.get(k, 0) + v
+
+          COLORS = {
+              "JavaScript": "#f1e05a", "Python": "#3572A5", "HTML": "#e34c26",
+              "CSS": "#563d7c", "Java": "#b07219", "C#": "#178600",
+              "Dart": "#00B4AB", "C++": "#f34b7d", "C": "#555555",
+              "TypeScript": "#3178c6", "PHP": "#4F5D95", "Shell": "#89e051",
+              "Jupyter Notebook": "#DA5B0B", "Blade": "#f7523f", "Vue": "#41b883"
+          }
+
+          sorted_langs = sorted(totals.items(), key=lambda x: x[1], reverse=True)[:8]
+          grand_total = sum(v for _, v in sorted_langs) or 1
+
+          bar_w = 432
+          cur_x = 24.0
+          bar_rects = []
+          legend_items = []
+
+          for i, (lang, val) in enumerate(sorted_langs):
+              pct = (val / grand_total) * 100
+              w = (val / grand_total) * bar_w
+              color = COLORS.get(lang, "#2aa889")
+              bar_rects.append(f'<rect x="{cur_x:.2f}" y="48" width="{w + 0.5:.2f}" height="10" fill="{color}"/>')
+              cur_x += w
+
+              col = i % 2
+              row = i // 2
+              lx = 24 + col * 220
+              ly = 82 + row * 24
+              safe_lang = html.escape(lang)
+              legend_items.append(
+                  f'<circle cx="{lx + 5}" cy="{ly - 4}" r="5" fill="{color}"/>'
+                  f'<text x="{lx + 16}" y="{ly}" font-family="-apple-system,BlinkMacSystemFont,Segoe UI,Helvetica,Arial,sans-serif" font-size="12">'
+                  f'<tspan fill="#c9d1d9" font-weight="600">{safe_lang}</tspan> '
+                  f'<tspan fill="#8b949e">{pct:.1f}%</tspan></text>'
+              )
+
+          rows = (len(sorted_langs) + 1) // 2
+          height = 82 + rows * 24 + 8
+
+          svg = f'''<svg width="480" height="{height}" viewBox="0 0 480 {height}" xmlns="http://www.w3.org/2000/svg">
+            <rect width="480" height="{height}" rx="8" fill="#0a0c10"/>
+            <text x="24" y="32" font-family="-apple-system,BlinkMacSystemFont,Segoe UI,Helvetica,Arial,sans-serif" font-size="14" font-weight="700" fill="#2aa889">Linguagens mais usadas</text>
+            <defs><clipPath id="bar-clip"><rect x="24" y="48" width="{bar_w}" height="10" rx="5"/></clipPath></defs>
+            <g clip-path="url(#bar-clip)">{"".join(bar_rects)}</g>
+            {"".join(legend_items)}
+          </svg>'''
+
+          with open("top-langs.svg", "w", encoding="utf-8") as f:
+              f.write(svg)
+          EOF
+
+      - name: Salvar imagem no repositório
+        run: |
+          git config user.name "github-actions[bot]"
+          git config user.email "github-actions[bot]@users.noreply.github.com"
+          git add top-langs.svg
+          git diff --staged --quiet || (git commit -m "chore: atualizar barra de linguagens" && git push)
