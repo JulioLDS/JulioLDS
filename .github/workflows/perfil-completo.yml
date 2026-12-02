@@ -19,9 +19,11 @@ jobs:
         env:
           GITHUB_TOKEN: ${{ secrets.GITHUB_TOKEN }}
         run: |
+          pip install --quiet pillow
           python3 - << 'EOF'
-          import os, re, json, html, base64, urllib.request, urllib.parse
+          import os, io, re, json, html, base64, urllib.request, urllib.parse
           from datetime import datetime, timedelta, timezone
+          from PIL import Image, ImageOps
 
           user = "JulioLDS"
           token = os.environ["GITHUB_TOKEN"]
@@ -89,6 +91,30 @@ jobs:
 
           followers = user_data.get("followers", 0)
 
+          # Carregar foto brain.jpg (procura na raiz e em assets/)
+          brain_svg = ""
+          brain_file = None
+          for candidate in ["brain.jpg", "assets/brain.jpg", "brain.jpeg", "assets/brain.jpeg", "brain.png", "assets/brain.png"]:
+              if os.path.exists(candidate):
+                  brain_file = candidate
+                  break
+
+          if brain_file:
+              im = Image.open(brain_file).convert("RGB")
+              fitted = ImageOps.fit(im, (660, 344), method=Image.Resampling.LANCZOS)
+              buf = io.BytesIO()
+              fitted.save(buf, format="JPEG", quality=92)
+              b64_brain = base64.b64encode(buf.getvalue()).decode("ascii")
+              brain_svg = f'''
+                <image href="data:image/jpeg;base64,{b64_brain}" x="44" y="204" width="330" height="172" preserveAspectRatio="xMidYMid slice" clip-path="url(#brain-clip)"/>
+                <rect x="44" y="204" width="330" height="172" rx="12" fill="none" stroke="#262042" stroke-width="1.2"/>
+              '''
+          else:
+              brain_svg = '''
+                <rect x="44" y="204" width="330" height="172" rx="12" fill="#0d0c18" stroke="#262042" stroke-width="1.2"/>
+                <text x="209" y="294" text-anchor="middle" font-family="-apple-system,BlinkMacSystemFont,Segoe UI,Helvetica,Arial,sans-serif" font-size="12" fill="#64748b">brain.jpg</text>
+              '''
+
           # Calcular contribuições e sequências via GitHub GraphQL
           tz_br = timezone(timedelta(hours=-3))
           today_dt = datetime.now(tz_br).date()
@@ -144,7 +170,6 @@ jobs:
 
               total_contribs = sum(days_map.values())
 
-              # Maior sequência
               run = 0
               r_start = ""
               r_end = ""
@@ -167,7 +192,6 @@ jobs:
                   longest_l1 = fmt_date(l_start, with_year=True)
                   longest_l2 = f"- {fmt_date(l_end, with_year=True)}"
 
-              # Sequência atual
               check_dt = today_dt
               if days_map.get(today_str, 0) == 0:
                   yest_str = (today_dt - timedelta(days=1)).strftime("%Y-%m-%d")
@@ -195,13 +219,13 @@ jobs:
           total_l1 = fmt_date(first_date_str, with_year=True)
           total_l2 = "- Presente"
 
-          # 1. Ícones do skillicons.dev
+          # 1. Ícones do skillicons.dev (posicionados abaixo do bloco Sobre Mim)
           icons_url = "https://skillicons.dev/icons?i=supabase,nodejs,js,html,css,py,java,flutter,dart,cs,mysql,git,github,vscode,visualstudio,figma,postgres,docker,linux,postman,eclipse,mongo,discord,notion,c,cpp,arduino,django&perline=14"
           icons_uri, iw, ih = fetch_svg_data(icons_url)
           target_iw = 750.0
           target_ih = ih * (target_iw / iw)
           icons_x = (850.0 - target_iw) / 2.0
-          icons_y = 228.0
+          icons_y = 432.0
 
           # 2. Badges horizontais
           badge_urls = [
@@ -245,7 +269,7 @@ jobs:
                   bx += bw + gap
               by += 33.0
 
-          # 3. Posições das seções
+          # 3. Posições das seções seguintes
           div2_y = by + 10.0
           metrics_num_y = div2_y + 42.0
           metrics_lbl_y = metrics_num_y + 19.0
@@ -293,7 +317,7 @@ jobs:
           lang_rows = max(1, (len(sorted_langs) + 4) // 5)
           langs_bottom_y = legend_start_y + (lang_rows - 1) * 24.0 + 22.0
 
-          # 4. Card de Contribuições desenhado nativamente em SVG
+          # 4. Card de Contribuições
           sx = 155.0
           sy = langs_bottom_y
           sw = 540.0
@@ -308,13 +332,11 @@ jobs:
             <line x1="{sx + 180:.1f}" y1="{sy + 26:.1f}" x2="{sx + 180:.1f}" y2="{sy + 166:.1f}" stroke="#475569" stroke-width="1.2"/>
             <line x1="{sx + 360:.1f}" y1="{sy + 26:.1f}" x2="{sx + 360:.1f}" y2="{sy + 166:.1f}" stroke="#475569" stroke-width="1.2"/>
 
-            <!-- Coluna 1: Total de Contribuições -->
             <text x="{c1_x:.1f}" y="{sy + 76:.1f}" text-anchor="middle" font-family="-apple-system,BlinkMacSystemFont,Segoe UI,Helvetica,Arial,sans-serif" font-size="28" font-weight="700" fill="#f8fafc">{total_contribs}</text>
             <text x="{c1_x:.1f}" y="{sy + 112:.1f}" text-anchor="middle" font-family="-apple-system,BlinkMacSystemFont,Segoe UI,Helvetica,Arial,sans-serif" font-size="13" font-weight="500" fill="#94a3b8">Total de Contribuições</text>
             <text x="{c1_x:.1f}" y="{sy + 138:.1f}" text-anchor="middle" font-family="-apple-system,BlinkMacSystemFont,Segoe UI,Helvetica,Arial,sans-serif" font-size="11" fill="#64748b">{total_l1}</text>
             <text x="{c1_x:.1f}" y="{sy + 154:.1f}" text-anchor="middle" font-family="-apple-system,BlinkMacSystemFont,Segoe UI,Helvetica,Arial,sans-serif" font-size="11" fill="#64748b">{total_l2}</text>
 
-            <!-- Coluna 2: Sequência Atual (anel + chama) -->
             <circle cx="{c2_x:.1f}" cy="{ring_cy:.1f}" r="36" fill="none" stroke="#8b5cf6" stroke-width="4.5" stroke-dasharray="198 30" stroke-linecap="round" transform="rotate(-70 {c2_x:.1f} {ring_cy:.1f})"/>
             <circle cx="{c2_x:.1f}" cy="{sy + 31:.1f}" r="11" fill="#0b0914"/>
             <path d="M {c2_x:.1f} {sy + 21:.1f} C {c2_x + 4:.1f} {sy + 25:.1f}, {c2_x + 7:.1f} {sy + 29:.1f}, {c2_x + 7:.1f} {sy + 33.5:.1f} C {c2_x + 7:.1f} {sy + 37.5:.1f}, {c2_x + 3.8:.1f} {sy + 40:.1f}, {c2_x:.1f} {sy + 40:.1f} C {c2_x - 3.8:.1f} {sy + 40:.1f}, {c2_x - 7:.1f} {sy + 37.5:.1f}, {c2_x - 7:.1f} {sy + 33.5:.1f} C {c2_x - 7:.1f} {sy + 30.5:.1f}, {c2_x - 5.2:.1f} {sy + 27.5:.1f}, {c2_x - 3.5:.1f} {sy + 26:.1f} C {c2_x - 3.8:.1f} {sy + 28.5:.1f}, {c2_x - 2.2:.1f} {sy + 30:.1f}, {c2_x - 1:.1f} {sy + 29.5:.1f} C {c2_x - 1.5:.1f} {sy + 26.5:.1f}, {c2_x - 0.5:.1f} {sy + 23.5:.1f}, {c2_x:.1f} {sy + 21:.1f} Z" fill="#22d3ee"/>
@@ -322,7 +344,6 @@ jobs:
             <text x="{c2_x:.1f}" y="{sy + 125:.1f}" text-anchor="middle" font-family="-apple-system,BlinkMacSystemFont,Segoe UI,Helvetica,Arial,sans-serif" font-size="13.5" font-weight="700" fill="#c4b5fd">Sequência Atual</text>
             <text x="{c2_x:.1f}" y="{sy + 146:.1f}" text-anchor="middle" font-family="-apple-system,BlinkMacSystemFont,Segoe UI,Helvetica,Arial,sans-serif" font-size="11" fill="#64748b">{curr_range}</text>
 
-            <!-- Coluna 3: Maior Sequência -->
             <text x="{c3_x:.1f}" y="{sy + 76:.1f}" text-anchor="middle" font-family="-apple-system,BlinkMacSystemFont,Segoe UI,Helvetica,Arial,sans-serif" font-size="28" font-weight="700" fill="#f8fafc">{longest_streak}</text>
             <text x="{c3_x:.1f}" y="{sy + 112:.1f}" text-anchor="middle" font-family="-apple-system,BlinkMacSystemFont,Segoe UI,Helvetica,Arial,sans-serif" font-size="13" font-weight="500" fill="#94a3b8">Maior Sequência</text>
             <text x="{c3_x:.1f}" y="{sy + 138:.1f}" text-anchor="middle" font-family="-apple-system,BlinkMacSystemFont,Segoe UI,Helvetica,Arial,sans-serif" font-size="11" fill="#64748b">{longest_l1}</text>
@@ -333,12 +354,12 @@ jobs:
 
           svg = f'''<svg width="100%" height="{total_h}" viewBox="0 0 850 {total_h}" xmlns="http://www.w3.org/2000/svg">
             <defs>
-              <radialGradient id="nebula-top-l" cx="30%" cy="15%" r="42%">
+              <radialGradient id="nebula-top-l" cx="30%" cy="12%" r="40%">
                 <stop offset="0%" stop-color="#7c3aed" stop-opacity="0.38"/>
                 <stop offset="60%" stop-color="#4c1d95" stop-opacity="0.12"/>
                 <stop offset="100%" stop-color="#08070f" stop-opacity="0"/>
               </radialGradient>
-              <radialGradient id="nebula-top-r" cx="70%" cy="18%" r="40%">
+              <radialGradient id="nebula-top-r" cx="70%" cy="15%" r="38%">
                 <stop offset="0%" stop-color="#06b6d4" stop-opacity="0.28"/>
                 <stop offset="60%" stop-color="#0e7490" stop-opacity="0.10"/>
                 <stop offset="100%" stop-color="#08070f" stop-opacity="0"/>
@@ -356,6 +377,9 @@ jobs:
               </linearGradient>
               <clipPath id="outer-clip">
                 <rect x="0.5" y="0.5" width="849" height="{total_h - 1}" rx="16"/>
+              </clipPath>
+              <clipPath id="brain-clip">
+                <rect x="44" y="204" width="330" height="172" rx="12"/>
               </clipPath>
               <clipPath id="bar-clip">
                 <rect x="32" y="{bar_y:.1f}" width="{bar_w}" height="7" rx="3.5"/>
@@ -379,16 +403,30 @@ jobs:
             <path d="M 834 {total_h - 32} L 834 {total_h - 16} L 818 {total_h - 16}" fill="none" stroke="#3b7a8c" stroke-width="1.4" stroke-linecap="round"/>
 
             <!-- Cabeçalho -->
-            <text x="425" y="76" text-anchor="middle" font-family="-apple-system,BlinkMacSystemFont,Segoe UI,Helvetica,Arial,sans-serif" font-size="30" font-weight="700" letter-spacing="9" fill="#f8fafc">JULIO LIMA</text>
-            <text x="425" y="106" text-anchor="middle" font-family="-apple-system,BlinkMacSystemFont,Segoe UI,Helvetica,Arial,sans-serif" font-size="11.5" font-weight="600" letter-spacing="3.8" fill="#c4b5fd">ANALISTA E DESENVOLVEDOR DE SISTEMAS</text>
-            <text x="425" y="132" text-anchor="middle" font-family="-apple-system,BlinkMacSystemFont,Segoe UI,Helvetica,Arial,sans-serif" font-size="10" font-weight="500" letter-spacing="2.4" fill="#94a3b8">FULL STACK  •  PYTHON &amp; IA  •  FLUTTER &amp; WEB</text>
-            <line x1="215" y1="150" x2="635" y2="150" stroke="url(#div-line)" stroke-width="1"/>
-            <text x="425" y="170" text-anchor="middle" font-family="-apple-system,BlinkMacSystemFont,Segoe UI,Helvetica,Arial,sans-serif" font-size="9" font-weight="500" letter-spacing="2.2" fill="#64748b">FATEC ADS  •  ENGENHARIA DE SOFTWARE  •  MACHINE LEARNING</text>
+            <text x="425" y="72" text-anchor="middle" font-family="-apple-system,BlinkMacSystemFont,Segoe UI,Helvetica,Arial,sans-serif" font-size="30" font-weight="700" letter-spacing="9" fill="#f8fafc">JULIO LIMA</text>
+            <text x="425" y="102" text-anchor="middle" font-family="-apple-system,BlinkMacSystemFont,Segoe UI,Helvetica,Arial,sans-serif" font-size="11.5" font-weight="600" letter-spacing="3.8" fill="#c4b5fd">ANALISTA E DESENVOLVEDOR DE SISTEMAS</text>
+            <text x="425" y="127" text-anchor="middle" font-family="-apple-system,BlinkMacSystemFont,Segoe UI,Helvetica,Arial,sans-serif" font-size="10" font-weight="500" letter-spacing="2.4" fill="#94a3b8">FULL STACK  •  PYTHON &amp; IA  •  FLUTTER &amp; WEB</text>
+            <line x1="215" y1="144" x2="635" y2="144" stroke="url(#div-line)" stroke-width="1"/>
+            <text x="425" y="163" text-anchor="middle" font-family="-apple-system,BlinkMacSystemFont,Segoe UI,Helvetica,Arial,sans-serif" font-size="9" font-weight="500" letter-spacing="2.2" fill="#64748b">FATEC ADS  •  ENGENHARIA DE SOFTWARE  •  MACHINE LEARNING</text>
 
-            <line x1="32" y1="194" x2="818" y2="194" stroke="url(#div-line)" stroke-width="1"/>
+            <line x1="32" y1="186" x2="818" y2="186" stroke="url(#div-line)" stroke-width="1"/>
+
+            <!-- Sobre Mim (Esquerda: brain.jpg | Direita: Resumo) -->
+            {brain_svg}
+            <text x="406" y="220" font-family="-apple-system,BlinkMacSystemFont,Segoe UI,Helvetica,Arial,sans-serif" font-size="10.5" font-weight="700" letter-spacing="2" fill="#a78bfa">SOBRE MIM</text>
+            <text x="406" y="246" font-family="-apple-system,BlinkMacSystemFont,Segoe UI,Helvetica,Arial,sans-serif" font-size="12.5" fill="#cbd5e1">
+              <tspan x="406" dy="0">Analista e Desenvolvedor Full Stack formado</tspan>
+              <tspan x="406" dy="20">pela <tspan fill="#f8fafc" font-weight="600">Fatec Carapicuíba</tspan> e <tspan fill="#f8fafc" font-weight="600">Etec</tspan>.</tspan>
+              <tspan x="406" dy="25">Construo aplicações web e mobile com</tspan>
+              <tspan x="406" dy="20"><tspan fill="#c4b5fd" font-weight="600">Python, JS, Java, C# e Flutter</tspan>, integrando</tspan>
+              <tspan x="406" dy="20"><tspan fill="#22d3ee" font-weight="600">Inteligência Artificial, RAG e Visão</tspan></tspan>
+              <tspan x="406" dy="20"><tspan fill="#22d3ee" font-weight="600">Computacional</tspan> a soluções reais.</tspan>
+            </text>
+
+            <line x1="32" y1="394" x2="818" y2="394" stroke="url(#div-line)" stroke-width="1"/>
 
             <!-- Tech Stack -->
-            <text x="32" y="216" font-family="-apple-system,BlinkMacSystemFont,Segoe UI,Helvetica,Arial,sans-serif" font-size="10.5" font-weight="700" letter-spacing="2" fill="#a78bfa">TECH STACK &amp; FERRAMENTAS</text>
+            <text x="32" y="418" font-family="-apple-system,BlinkMacSystemFont,Segoe UI,Helvetica,Arial,sans-serif" font-size="10.5" font-weight="700" letter-spacing="2" fill="#a78bfa">TECH STACK &amp; FERRAMENTAS</text>
             <image href="{icons_uri}" x="{icons_x:.1f}" y="{icons_y:.1f}" width="{target_iw:.1f}" height="{target_ih:.1f}"/>
             {"".join(badges_svg)}
 
@@ -425,4 +463,4 @@ jobs:
           git config user.name "github-actions[bot]"
           git config user.email "github-actions[bot]@users.noreply.github.com"
           git add profile-card.svg
-          git diff --staged --quiet || (git commit -m "chore: renderizar card de contribuições nativamente" && git push)
+          git diff --staged --quiet || (git commit -m "chore: adicionar seção sobre mim com foto brain.jpg" && git push)
