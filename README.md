@@ -40,26 +40,13 @@
 ## 📫 Conecte-se comigo
 
 <div align="center">
-  <a href="https://juliolds.github.io/Portifolio-Definitivo/" target="_blank">
-    <img src="./assets/btn-portfolio.svg" height="38" alt="Portfólio" />
-  </a>
-  <a href="https://www.linkedin.com/in/julio-lima-7a296a342/" target="_blank">
-    <img src="./assets/btn-linkedin.svg" height="38" alt="LinkedIn" />
-  </a>
-  <a href="https://wa.me/5511969454815?text=Ol%C3%A1%2C%20vi%20seu%20perfil%20no%20github%20e%20gostaria%20de%20saber%20mais%20sobre%20seu%20trabalho" target="_blank">
-    <img src="./assets/btn-whatsapp.svg" height="38" alt="WhatsApp" />
-  </a>
-  <a href="mailto:juliolima1401@gmail.com" target="_blank">
-    <img src="./assets/btn-gmail.svg" height="38" alt="Email" />
-  </a>
-  <a href="https://discord.gg/KMEe9us2" target="_blank">
-    <img src="./assets/btn-discord.svg" height="38" alt="Discord" />
-  </a>
-  <a href="https://telegram.org/dl" target="_blank">
-    <img src="./assets/btn-telegram.svg" height="38" alt="Telegram" />
-  </a>
+  <a href="https://juliolds.github.io/Portifolio-Definitivo/" target="_blank"><img src="./assets/btn-portfolio.svg" height="38" alt="Portfólio" /></a>&nbsp;
+  <a href="https://www.linkedin.com/in/julio-lima-7a296a342/" target="_blank"><img src="./assets/btn-linkedin.svg" height="38" alt="LinkedIn" /></a>&nbsp;
+  <a href="https://wa.me/5511969454815?text=Ol%C3%A1%2C%20vi%20seu%20perfil%20no%20github%20e%20gostaria%20de%20saber%20mais%20sobre%20seu%20trabalho" target="_blank"><img src="./assets/btn-whatsapp.svg" height="38" alt="WhatsApp" /></a>&nbsp;
+  <a href="mailto:juliolima1401@gmail.com" target="_blank"><img src="./assets/btn-gmail.svg" height="38" alt="Email" /></a>&nbsp;
+  <a href="https://discord.gg/KMEe9us2" target="_blank"><img src="./assets/btn-discord.svg" height="38" alt="Discord" /></a>&nbsp;
+  <a href="https://telegram.org/dl" target="_blank"><img src="./assets/btn-telegram.svg" height="38" alt="Telegram" /></a>
 </div>
-
 <br/>
 
 <picture>
