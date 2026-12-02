@@ -21,28 +21,28 @@ jobs:
               {
                   "file": "assets/btn-portfolio.svg",
                   "label": "Portfólio",
-                  "width": 124,
-                  "tint": "#94a3b8",
-                  "border": "#e2e8f0",
+                  "width": 122,
+                  "tint": "#cbd5e1",
+                  "glow": "#ffffff",
                   "delay": "0s",
-                  "icon": '<circle cx="8" cy="8" r="6.5" fill="none" stroke="#e6edf3" stroke-width="1.4"/><ellipse cx="8" cy="8" rx="3" ry="6.5" fill="none" stroke="#e6edf3" stroke-width="1.3"/><line x1="1.8" y1="8" x2="14.2" y2="8" stroke="#e6edf3" stroke-width="1.3"/>'
+                  "icon": '<circle cx="8" cy="8" r="6.3" fill="none" stroke="#f1f5f9" stroke-width="1.35"/><ellipse cx="8" cy="8" rx="2.9" ry="6.3" fill="none" stroke="#f1f5f9" stroke-width="1.25"/><line x1="1.9" y1="8" x2="14.1" y2="8" stroke="#f1f5f9" stroke-width="1.25"/>'
               },
               {
                   "file": "assets/btn-linkedin.svg",
                   "label": "LinkedIn",
-                  "width": 124,
+                  "width": 122,
                   "tint": "#0A66C2",
-                  "border": "#38bdf8",
-                  "delay": "-0.5s",
+                  "glow": "#60a5fa",
+                  "delay": "-0.7s",
                   "icon": '<rect x="1" y="1" width="14" height="14" rx="3" fill="#0A66C2"/><path d="M4.8 6.6h1.6v5.2H4.8V6.6zm.8-2.5c.5 0 .9.4.9.9s-.4.9-.9.9-.9-.4-.9-.9.4-.9.9-.9zm2.6 2.5h1.5v.7h.1c.2-.4.8-.8 1.6-.8 1.7 0 2 1.1 2 2.6v2.7h-1.6V9.4c0-.6 0-1.3-.8-1.3s-.9.6-.9 1.3v2.4H8.2V6.6z" fill="#ffffff"/>'
               },
               {
                   "file": "assets/btn-whatsapp.svg",
                   "label": "WhatsApp",
-                  "width": 134,
+                  "width": 132,
                   "tint": "#25D366",
-                  "border": "#4ade80",
-                  "delay": "-1.0s",
+                  "glow": "#4ade80",
+                  "delay": "-1.4s",
                   "icon": '<path d="M8 1C4.1 1 1 4 1 7.8c0 1.3.4 2.5 1 3.5L1 15l3.9-1c1 .5 2.1.8 3.1.8 3.9 0 7-3 7-6.8S11.9 1 8 1zm3.9 9.6c-.2.5-1 .9-1.4 1-.4.1-.9.1-1.4-.1-.3-.1-.8-.3-1.3-.5-2.3-1-3.8-3.3-3.9-3.5-.1-.2-.9-1.2-.9-2.3s.6-1.6.8-1.8c.2-.2.5-.3.6-.3h.5c.1 0 .4-.1.6.4.2.5.7 1.7.8 1.8.1.1.1.3 0 .4-.1.2-.2.3-.3.4-.1.1-.3.3-.4.4-.1.1-.3.3-.1.5.1.2.6 1 1.3 1.6.9.8 1.6 1 1.9 1.1.2.1.4.1.5-.1.1-.2.6-.7.8-.9.2-.2.3-.2.6-.1.2.1 1.5.7 1.7.8.3.1.4.2.5.3.1.2.1.7-.1 1.2z" fill="#25D366"/>'
               },
               {
@@ -50,8 +50,8 @@ jobs:
                   "label": "Email",
                   "width": 106,
                   "tint": "#EA4335",
-                  "border": "#f87171",
-                  "delay": "-1.5s",
+                  "glow": "#f87171",
+                  "delay": "-2.1s",
                   "icon": '<path d="M1.5 4.2V12h2.2V7.1L8 10.2l4.3-3.1V12h2.2V4.2L8 8.9 1.5 4.2z" fill="#EA4335"/><path d="M1.5 4.2L8 8.9l6.5-4.7c-.2-.4-.6-.7-1.1-.7h-.6L8 7 3.2 3.5h-.6c-.5 0-.9.3-1.1.7z" fill="#ff6b5b"/>'
               },
               {
@@ -59,40 +59,58 @@ jobs:
                   "label": "Discord",
                   "width": 118,
                   "tint": "#5865F2",
-                  "border": "#818cf8",
-                  "delay": "-2.0s",
+                  "glow": "#818cf8",
+                  "delay": "-2.8s",
                   "icon": '<path d="M13.5 3.3A13 13 0 0 0 10.3 2.3c-.1.3-.3.6-.4.9a12 12 0 0 0-3.8 0c-.1-.3-.3-.6-.4-.9A13 13 0 0 0 2.5 3.3C.5 6.3-.1 9.2.2 12.1a13.2 13.2 0 0 0 4 2c.3-.4.6-.9.8-1.4-.5-.2-.9-.4-1.3-.6.1-.1.2-.2.3-.3 2.5 1.2 5.3 1.2 7.8 0 .1.1.2.2.3.3-.4.2-.8.5-1.3.6.2.5.5 1 .8 1.4a13.2 13.2 0 0 0 4-2c.4-3.3-.6-6.2-2.1-8.8zM5.4 10.3c-.8 0-1.4-.7-1.4-1.6 0-.9.6-1.6 1.4-1.6.8 0 1.4.7 1.4 1.6 0 .9-.6 1.6-1.4 1.6zm5.2 0c-.8 0-1.4-.7-1.4-1.6 0-.9.6-1.6 1.4-1.6.8 0 1.4.7 1.4 1.6 0 .9-.6 1.6-1.4 1.6z" fill="#7289DA"/>'
               },
               {
                   "file": "assets/btn-telegram.svg",
                   "label": "Telegram",
-                  "width": 128,
+                  "width": 126,
                   "tint": "#26A5E4",
-                  "border": "#38bdf8",
-                  "delay": "-2.5s",
-                  "icon": '<circle cx="8" cy="8" r="8" fill="#26A5E4"/><path d="M11.8 5.2L10.3 12.1c-.1.5-.4.6-.8.4l-2.2-1.6-1.1 1c-.1.1-.2.2-.5.2l.2-2.3 4.1-3.7c.2-.2 0-.3-.3-.1L4.6 9.2 2.4 8.5c-.5-.1-.5-.5.1-.7l8.6-3.3c.4-.1.7.1.7.7z" fill="#0b0e14"/>'
+                  "glow": "#38bdf8",
+                  "delay": "-3.5s",
+                  "icon": '<circle cx="8" cy="8" r="8" fill="#26A5E4"/><path d="M11.8 5.2L10.3 12.1c-.1.5-.4.6-.8.4l-2.2-1.6-1.1 1c-.1.1-.2.2-.5.2l.2-2.3 4.1-3.7c.2-.2 0-.3-.3-.1L4.6 9.2 2.4 8.5c-.5-.1-.5-.5.1-.7l8.6-3.3c.4-.1.7.1.7.7z" fill="#090a0e"/>'
               }
           ]
 
           for b in buttons:
               w = b["width"]
-              svg = f'''<svg width="{w}" height="38" viewBox="0 0 {w} 38" xmlns="http://www.w3.org/2000/svg">
+              cx = w // 2
+              svg = f'''<svg width="{w}" height="36" viewBox="0 0 {w} 36" xmlns="http://www.w3.org/2000/svg">
             <defs>
-              <radialGradient id="bg" cx="30%" cy="50%" r="80%">
-                <stop offset="0%" stop-color="{b['tint']}" stop-opacity="0.24"/>
-                <stop offset="100%" stop-color="#0b0e14" stop-opacity="0.96"/>
+              <radialGradient id="bg" cx="26%" cy="50%" r="72%">
+                <stop offset="0%" stop-color="{b['tint']}" stop-opacity="0.13"/>
+                <stop offset="100%" stop-color="#090a0e" stop-opacity="0.98"/>
               </radialGradient>
+              <linearGradient id="beam" x1="0%" y1="0%" x2="100%" y2="100%">
+                <stop offset="0%" stop-color="#ffffff" stop-opacity="0.95"/>
+                <stop offset="22%" stop-color="{b['glow']}" stop-opacity="0.75"/>
+                <stop offset="48%" stop-color="{b['glow']}" stop-opacity="0.0"/>
+                <stop offset="72%" stop-color="{b['glow']}" stop-opacity="0.45"/>
+                <stop offset="100%" stop-color="#ffffff" stop-opacity="0.85"/>
+              </linearGradient>
+              <mask id="border-mask">
+                <rect x="0.5" y="0.5" width="{w - 1}" height="35" rx="17.5" fill="white"/>
+                <rect x="1.7" y="1.7" width="{w - 3.4}" height="32.6" rx="16.3" fill="black"/>
+              </mask>
             </defs>
-            <rect x="1.5" y="1.5" width="{w - 3}" height="35" rx="17.5" fill="#0b0e14"/>
-            <rect x="1.5" y="1.5" width="{w - 3}" height="35" rx="17.5" fill="url(#bg)" stroke="{b['border']}" stroke-opacity="0.25" stroke-width="1"/>
-            <rect x="1.5" y="1.5" width="{w - 3}" height="35" rx="17.5" fill="none" stroke="{b['border']}" stroke-opacity="0.55" stroke-width="2.4" pathLength="100" stroke-dasharray="26 74" stroke-linecap="round">
-              <animate attributeName="stroke-dashoffset" from="100" to="0" dur="3.2s" begin="{b['delay']}" repeatCount="indefinite"/>
-            </rect>
-            <rect x="1.5" y="1.5" width="{w - 3}" height="35" rx="17.5" fill="none" stroke="#ffffff" stroke-opacity="0.9" stroke-width="1.2" pathLength="100" stroke-dasharray="14 86" stroke-linecap="round">
-              <animate attributeName="stroke-dashoffset" from="100" to="0" dur="3.2s" begin="{b['delay']}" repeatCount="indefinite"/>
-            </rect>
-            <g transform="translate(18, 11)">{b['icon']}</g>
-            <text x="42" y="23.5" font-family="-apple-system,BlinkMacSystemFont,Segoe UI,Helvetica,Arial,sans-serif" font-size="13" font-weight="600" fill="#f0f6fc">{b['label']}</text>
+
+            <!-- Fundo escuro fumê -->
+            <rect x="0.5" y="0.5" width="{w - 1}" height="35" rx="17.5" fill="#090a0e"/>
+            <rect x="0.5" y="0.5" width="{w - 1}" height="35" rx="17.5" fill="url(#bg)" stroke="{b['glow']}" stroke-opacity="0.22" stroke-width="1"/>
+
+            <!-- Reflexo de luz suave girando na borda de 1.2px -->
+            <g mask="url(#border-mask)">
+              <g>
+                <animateTransform attributeName="transform" type="rotate" from="0 {cx} 18" to="360 {cx} 18" dur="4.2s" begin="{b['delay']}" repeatCount="indefinite"/>
+                <rect x="-40" y="-60" width="{w + 80}" height="156" fill="url(#beam)"/>
+              </g>
+            </g>
+
+            <!-- Ícone e texto -->
+            <g transform="translate(18, 10)">{b['icon']}</g>
+            <text x="41" y="22.5" font-family="-apple-system,BlinkMacSystemFont,Segoe UI,Helvetica,Arial,sans-serif" font-size="12.5" font-weight="500" fill="#e6edf3">{b['label']}</text>
           </svg>'''
               with open(b["file"], "w", encoding="utf-8") as f:
                   f.write(svg)
@@ -103,4 +121,4 @@ jobs:
           git config user.name "github-actions[bot]"
           git config user.email "github-actions[bot]@users.noreply.github.com"
           git add assets/
-          git diff --staged --quiet || (git commit -m "chore: adicionar animação na borda dos botões" && git push)
+          git diff --staged --quiet || (git commit -m "chore: refinar estilo e animação dos botões" && git push)
