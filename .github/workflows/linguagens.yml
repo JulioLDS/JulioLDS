@@ -45,47 +45,63 @@ jobs:
                   totals[k] = totals.get(k, 0) + v
 
           COLORS = {
-              "JavaScript": "#f1e05a", "Python": "#3572A5", "HTML": "#e34c26",
-              "CSS": "#563d7c", "Java": "#b07219", "C#": "#178600",
-              "Dart": "#00B4AB", "C++": "#f34b7d", "C": "#555555",
-              "TypeScript": "#3178c6", "PHP": "#4F5D95", "Shell": "#89e051",
-              "Jupyter Notebook": "#DA5B0B", "Blade": "#f7523f", "Vue": "#41b883"
+              "JavaScript": "#f43f5e",
+              "Dart": "#2dd4bf",
+              "Jupyter Notebook": "#fb923c",
+              "HTML": "#3b82f6",
+              "CSS": "#a855f7",
+              "C++": "#ec4899",
+              "CMake": "#34d399",
+              "Python": "#fbbf24",
+              "Java": "#f97316",
+              "C#": "#22c55e",
+              "TypeScript": "#38bdf8",
+              "C": "#818cf8",
+              "PHP": "#c084fc",
+              "Shell": "#a3e635"
           }
+          FALLBACK = ["#f43f5e", "#2dd4bf", "#3b82f6", "#a855f7", "#fbbf24", "#fb923c", "#34d399", "#ec4899", "#38bdf8", "#818cf8"]
 
-          sorted_langs = sorted(totals.items(), key=lambda x: x[1], reverse=True)[:8]
+          sorted_langs = sorted(totals.items(), key=lambda x: x[1], reverse=True)[:10]
           grand_total = sum(v for _, v in sorted_langs) or 1
 
-          bar_w = 432
-          cur_x = 24.0
+          width = 850
+          pad_x = 24
+          bar_w = width - (pad_x * 2)
+          cols = 5
+          col_w = bar_w / cols
+
+          cur_x = float(pad_x)
           bar_rects = []
           legend_items = []
 
           for i, (lang, val) in enumerate(sorted_langs):
               pct = (val / grand_total) * 100
               w = (val / grand_total) * bar_w
-              color = COLORS.get(lang, "#2aa889")
-              bar_rects.append(f'<rect x="{cur_x:.2f}" y="48" width="{w + 0.5:.2f}" height="10" fill="{color}"/>')
+              color = COLORS.get(lang, FALLBACK[i % len(FALLBACK)])
+              bar_rects.append(f'<rect x="{cur_x:.2f}" y="42" width="{w + 0.6:.2f}" height="7" fill="{color}"/>')
               cur_x += w
 
-              col = i % 2
-              row = i // 2
-              lx = 24 + col * 220
-              ly = 82 + row * 24
+              col = i % cols
+              row = i // cols
+              lx = pad_x + col * col_w
+              ly = 74 + row * 24
               safe_lang = html.escape(lang)
               legend_items.append(
-                  f'<circle cx="{lx + 5}" cy="{ly - 4}" r="5" fill="{color}"/>'
-                  f'<text x="{lx + 16}" y="{ly}" font-family="-apple-system,BlinkMacSystemFont,Segoe UI,Helvetica,Arial,sans-serif" font-size="12">'
-                  f'<tspan fill="#c9d1d9" font-weight="600">{safe_lang}</tspan> '
-                  f'<tspan fill="#8b949e">{pct:.1f}%</tspan></text>'
+                  f'<circle cx="{lx + 4:.1f}" cy="{ly - 4}" r="4" fill="{color}"/>'
+                  f'<text x="{lx + 14:.1f}" y="{ly}" font-family="-apple-system,BlinkMacSystemFont,Segoe UI,Helvetica,Arial,sans-serif" font-size="11.5">'
+                  f'<tspan fill="#e6edf3" font-weight="600">{safe_lang}</tspan>'
+                  f'<tspan dx="5" fill="#7d8590">{pct:.1f}%</tspan></text>'
               )
 
-          rows = (len(sorted_langs) + 1) // 2
-          height = 82 + rows * 24 + 8
+          rows = max(1, (len(sorted_langs) + cols - 1) // cols)
+          height = 74 + (rows - 1) * 24 + 22
 
-          svg = f'''<svg width="480" height="{height}" viewBox="0 0 480 {height}" xmlns="http://www.w3.org/2000/svg">
-            <rect width="480" height="{height}" rx="8" fill="#0a0c10"/>
-            <text x="24" y="32" font-family="-apple-system,BlinkMacSystemFont,Segoe UI,Helvetica,Arial,sans-serif" font-size="14" font-weight="700" fill="#2aa889">Linguagens mais usadas</text>
-            <defs><clipPath id="bar-clip"><rect x="24" y="48" width="{bar_w}" height="10" rx="5"/></clipPath></defs>
+          svg = f'''<svg width="100%" height="{height}" viewBox="0 0 {width} {height}" xmlns="http://www.w3.org/2000/svg">
+            <rect width="{width}" height="{height}" fill="#0d1117"/>
+            <rect x="0.5" y="0.5" width="{width - 1}" height="{height - 1}" rx="8" fill="#0b0e14" stroke="#1e2433" stroke-width="1"/>
+            <text x="{pad_x}" y="27" font-family="-apple-system,BlinkMacSystemFont,Segoe UI,Helvetica,Arial,sans-serif" font-size="11" font-weight="700" letter-spacing="1.6" fill="#7d8590">LINGUAGENS MAIS USADAS</text>
+            <defs><clipPath id="bar-clip"><rect x="{pad_x}" y="42" width="{bar_w}" height="7" rx="3.5"/></clipPath></defs>
             <g clip-path="url(#bar-clip)">{"".join(bar_rects)}</g>
             {"".join(legend_items)}
           </svg>'''
@@ -99,4 +115,4 @@ jobs:
           git config user.name "github-actions[bot]"
           git config user.email "github-actions[bot]@users.noreply.github.com"
           git add top-langs.svg
-          git diff --staged --quiet || (git commit -m "chore: atualizar barra de linguagens" && git push)
+          git diff --staged --quiet || (git commit -m "chore: estilizar barra de linguagens" && git push)
