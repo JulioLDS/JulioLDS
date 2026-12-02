@@ -1,5 +1,5 @@
 <div align="center">
-  <img src="project_exe.jpg" height="320" alt="PROJECT.EXE" />
+  <img width="100%" src="./assets/project-banner.png" alt="PROJECT.EXE" />
 </div>
 
 <br/>
@@ -21,9 +21,7 @@
 
 <br/>
 
-<div align="center">
-  <img height="180" src="https://media.tenor.com/wbrWIlHcoSoAAAAM/computer-rage.gif" alt="computer rage gif" />
-</div>
+
 
 <br/>
 
