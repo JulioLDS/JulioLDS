@@ -33,7 +33,7 @@
 </p>
 
 <div align="center">
-  <img width="60%" src="./top-langs.svg" alt="Linguagens mais usadas" />
+  <img width="100%" src="./top-langs.svg" alt="Linguagens mais usadas" />
 </div>
 <br/>
 
