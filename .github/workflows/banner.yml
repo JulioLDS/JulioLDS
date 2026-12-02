@@ -13,43 +13,53 @@ jobs:
       - name: Baixar repositório
         uses: actions/checkout@v4
 
-      - name: Gerar project-banner.svg em formato retangular
+      - name: Instalar Pillow e recortar banner
         run: |
+          pip install --quiet pillow
           python3 - << 'EOF'
-          import struct, base64
+          from PIL import Image, ImageDraw
 
-          with open("project_exe.jpg", "rb") as f:
-              raw = f.read()
+          img = Image.open("assets/project-exe.png").convert("RGBA")
+          w, h = img.size
 
-          w, h = struct.unpack(">II", raw[16:24])
-          b64 = base64.b64encode(raw).decode("ascii")
+          # Detecta automaticamente os limites superior e inferior da arte branca
+          gray = img.convert("L")
+          mask = gray.point(lambda p: 255 if p > 20 else 0)
+          bbox = mask.getbbox()
 
-          # Recorta o excesso preto superior (33.5%) e inferior (30%) mantendo a arte central
-          crop_y = int(h * 0.335)
-          crop_h = int(h * 0.365)
-          rx = int(w * 0.018)
-          stroke_w = max(1, round(w / 850))
+          if bbox:
+              _, top, _, bottom = bbox
+              art_h = bottom - top
+              pad = int(art_h * 0.22)
+              y1 = max(0, top - pad)
+              y2 = min(h, bottom + pad)
+          else:
+              y1 = int(h * 0.33)
+              y2 = int(h * 0.68)
 
-          svg = f'''<svg width="100%" viewBox="0 {crop_y} {w} {crop_h}" xmlns="http://www.w3.org/2000/svg">
-            <defs>
-              <clipPath id="banner-clip">
-                <rect x="0" y="{crop_y}" width="{w}" height="{crop_h}" rx="{rx}"/>
-              </clipPath>
-            </defs>
-            <rect x="0" y="{crop_y}" width="{w}" height="{crop_h}" fill="#0d1117"/>
-            <g clip-path="url(#banner-clip)">
-              <image href="data:image/png;base64,{b64}" x="0" y="0" width="{w}" height="{h}"/>
-            </g>
-            <rect x="{stroke_w / 2}" y="{crop_y + stroke_w / 2}" width="{w - stroke_w}" height="{crop_h - stroke_w}" rx="{rx}" fill="none" stroke="#262042" stroke-width="{stroke_w}"/>
-          </svg>'''
+          cropped = img.crop((0, y1, w, y2))
+          cw, ch = cropped.size
 
-          with open("assets/project-banner.svg", "w", encoding="utf-8") as f:
-              f.write(svg)
+          # Aplica cantos arredondados transparentes e borda sutil (#262042)
+          rad = max(12, int(cw * 0.016))
+          round_mask = Image.new("L", (cw, ch), 0)
+          ImageDraw.Draw(round_mask).rounded_rectangle([(0, 0), (cw - 1, ch - 1)], radius=rad, fill=255)
+          cropped.putalpha(round_mask)
+
+          stroke_w = max(1, round(cw / 850))
+          ImageDraw.Draw(cropped).rounded_rectangle(
+              [(0, 0), (cw - 1, ch - 1)],
+              radius=rad,
+              outline=(38, 32, 66, 255),
+              width=stroke_w
+          )
+
+          cropped.save("assets/project-banner.png", "PNG")
           EOF
 
       - name: Salvar banner recortado no repositório
         run: |
           git config user.name "github-actions[bot]"
           git config user.email "github-actions[bot]@users.noreply.github.com"
-          git add assets/project-banner.svg
-          git diff --staged --quiet || (git commit -m "chore: gerar banner horizontal recortado" && git push)
+          git add assets/project-banner.png
+          git diff --staged --quiet || (git commit -m "chore: gerar banner PNG panorâmico recortado" && git push)
