@@ -33,8 +33,7 @@
 </p>
 
 <div align="center">
-  <!-- Barra horizontal de linguagens utilizadas nos repositórios -->
-  <img width="49%" src="https://github-readme-stats-sigma-five.vercel.app/api/top-langs/?username=JulioLDS&layout=compact&theme=gotham&hide_border=true&langs_count=8" alt="Linguagens mais usadas" />
+  <img width="60%" src="./top-langs.svg" alt="Linguagens mais usadas" />
 </div>
 <br/>
 
