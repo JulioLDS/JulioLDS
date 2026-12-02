@@ -23,7 +23,7 @@ jobs:
           python3 - << 'EOF'
           import os, io, re, json, html, base64, urllib.request, urllib.parse
           from datetime import datetime, timedelta, timezone
-          from PIL import Image, ImageOps
+          from PIL import Image
 
           user = "JulioLDS"
           token = os.environ["GITHUB_TOKEN"]
@@ -91,29 +91,50 @@ jobs:
 
           followers = user_data.get("followers", 0)
 
-          # Carregar foto brain.jpg (procura na raiz e em assets/)
-          brain_svg = ""
+          # Carregar foto brain.jpg inteira sem nenhum corte
           brain_file = None
           for candidate in ["brain.jpg", "assets/brain.jpg", "brain.jpeg", "assets/brain.jpeg", "brain.png", "assets/brain.png"]:
               if os.path.exists(candidate):
                   brain_file = candidate
                   break
 
+          img_x = 44.0
+          section_top = 204.0
+
           if brain_file:
-              im = Image.open(brain_file).convert("RGB")
-              fitted = ImageOps.fit(im, (660, 344), method=Image.Resampling.LANCZOS)
+              im = Image.open(brain_file).convert("RGBA")
+              orig_w, orig_h = im.size
+              scale = min(330.0 / orig_w, 230.0 / orig_h)
+              target_bw = round(orig_w * scale, 1)
+              target_bh = round(orig_h * scale, 1)
+
+              resized = im.resize((max(1, int(target_bw * 2)), max(1, int(target_bh * 2))), Image.Resampling.LANCZOS)
               buf = io.BytesIO()
-              fitted.save(buf, format="JPEG", quality=92)
+              resized.save(buf, format="PNG")
               b64_brain = base64.b64encode(buf.getvalue()).decode("ascii")
+
+              content_h = max(target_bh, 154.0)
+              img_y = round(section_top + (content_h - target_bh) / 2.0, 1)
+
               brain_svg = f'''
-                <image href="data:image/jpeg;base64,{b64_brain}" x="44" y="204" width="330" height="172" preserveAspectRatio="xMidYMid slice" clip-path="url(#brain-clip)"/>
-                <rect x="44" y="204" width="330" height="172" rx="12" fill="none" stroke="#262042" stroke-width="1.2"/>
+                <image href="data:image/png;base64,{b64_brain}" x="{img_x}" y="{img_y}" width="{target_bw}" height="{target_bh}" preserveAspectRatio="xMidYMid meet" clip-path="url(#brain-clip)"/>
+                <rect x="{img_x}" y="{img_y}" width="{target_bw}" height="{target_bh}" rx="12" fill="none" stroke="#262042" stroke-width="1.2"/>
               '''
           else:
-              brain_svg = '''
-                <rect x="44" y="204" width="330" height="172" rx="12" fill="#0d0c18" stroke="#262042" stroke-width="1.2"/>
-                <text x="209" y="294" text-anchor="middle" font-family="-apple-system,BlinkMacSystemFont,Segoe UI,Helvetica,Arial,sans-serif" font-size="12" fill="#64748b">brain.jpg</text>
+              target_bw = 330.0
+              target_bh = 172.0
+              content_h = 172.0
+              img_y = section_top
+              brain_svg = f'''
+                <rect x="{img_x}" y="{img_y}" width="{target_bw}" height="{target_bh}" rx="12" fill="#0d0c18" stroke="#262042" stroke-width="1.2"/>
+                <text x="{img_x + target_bw / 2:.1f}" y="{img_y + target_bh / 2 + 4:.1f}" text-anchor="middle" font-family="-apple-system,BlinkMacSystemFont,Segoe UI,Helvetica,Arial,sans-serif" font-size="12" fill="#64748b">brain.jpg</text>
               '''
+
+          text_x = round(img_x + target_bw + 28.0, 1)
+          text_y = round(section_top + (content_h - 142.0) / 2.0 + 12.0, 1)
+          div1_y = round(section_top + content_h + 18.0, 1)
+          tech_title_y = round(div1_y + 24.0, 1)
+          icons_y = round(tech_title_y + 14.0, 1)
 
           # Calcular contribuições e sequências via GitHub GraphQL
           tz_br = timezone(timedelta(hours=-3))
@@ -219,13 +240,12 @@ jobs:
           total_l1 = fmt_date(first_date_str, with_year=True)
           total_l2 = "- Presente"
 
-          # 1. Ícones do skillicons.dev (posicionados abaixo do bloco Sobre Mim)
+          # 1. Ícones do skillicons.dev
           icons_url = "https://skillicons.dev/icons?i=supabase,nodejs,js,html,css,py,java,flutter,dart,cs,mysql,git,github,vscode,visualstudio,figma,postgres,docker,linux,postman,eclipse,mongo,discord,notion,c,cpp,arduino,django&perline=14"
           icons_uri, iw, ih = fetch_svg_data(icons_url)
           target_iw = 750.0
           target_ih = ih * (target_iw / iw)
           icons_x = (850.0 - target_iw) / 2.0
-          icons_y = 432.0
 
           # 2. Badges horizontais
           badge_urls = [
@@ -379,7 +399,7 @@ jobs:
                 <rect x="0.5" y="0.5" width="849" height="{total_h - 1}" rx="16"/>
               </clipPath>
               <clipPath id="brain-clip">
-                <rect x="44" y="204" width="330" height="172" rx="12"/>
+                <rect x="{img_x}" y="{img_y}" width="{target_bw}" height="{target_bh}" rx="12"/>
               </clipPath>
               <clipPath id="bar-clip">
                 <rect x="32" y="{bar_y:.1f}" width="{bar_w}" height="7" rx="3.5"/>
@@ -411,22 +431,22 @@ jobs:
 
             <line x1="32" y1="186" x2="818" y2="186" stroke="url(#div-line)" stroke-width="1"/>
 
-            <!-- Sobre Mim (Esquerda: brain.jpg | Direita: Resumo) -->
+            <!-- Sobre Mim (Esquerda: brain.jpg inteira | Direita: Resumo) -->
             {brain_svg}
-            <text x="406" y="220" font-family="-apple-system,BlinkMacSystemFont,Segoe UI,Helvetica,Arial,sans-serif" font-size="10.5" font-weight="700" letter-spacing="2" fill="#a78bfa">SOBRE MIM</text>
-            <text x="406" y="246" font-family="-apple-system,BlinkMacSystemFont,Segoe UI,Helvetica,Arial,sans-serif" font-size="12.5" fill="#cbd5e1">
-              <tspan x="406" dy="0">Analista e Desenvolvedor Full Stack formado</tspan>
-              <tspan x="406" dy="20">pela <tspan fill="#f8fafc" font-weight="600">Fatec Carapicuíba</tspan> e <tspan fill="#f8fafc" font-weight="600">Etec</tspan>.</tspan>
-              <tspan x="406" dy="25">Construo aplicações web e mobile com</tspan>
-              <tspan x="406" dy="20"><tspan fill="#c4b5fd" font-weight="600">Python, JS, Java, C# e Flutter</tspan>, integrando</tspan>
-              <tspan x="406" dy="20"><tspan fill="#22d3ee" font-weight="600">Inteligência Artificial, RAG e Visão</tspan></tspan>
-              <tspan x="406" dy="20"><tspan fill="#22d3ee" font-weight="600">Computacional</tspan> a soluções reais.</tspan>
+            <text x="{text_x}" y="{text_y}" font-family="-apple-system,BlinkMacSystemFont,Segoe UI,Helvetica,Arial,sans-serif" font-size="10.5" font-weight="700" letter-spacing="2" fill="#a78bfa">SOBRE MIM</text>
+            <text x="{text_x}" y="{text_y + 26}" font-family="-apple-system,BlinkMacSystemFont,Segoe UI,Helvetica,Arial,sans-serif" font-size="12.5" fill="#cbd5e1">
+              <tspan x="{text_x}" dy="0">Analista e Desenvolvedor Full Stack formado</tspan>
+              <tspan x="{text_x}" dy="20">pela <tspan fill="#f8fafc" font-weight="600">Fatec Carapicuíba</tspan> e <tspan fill="#f8fafc" font-weight="600">Etec</tspan>.</tspan>
+              <tspan x="{text_x}" dy="25">Construo aplicações web e mobile com</tspan>
+              <tspan x="{text_x}" dy="20"><tspan fill="#c4b5fd" font-weight="600">Python, JS, Java, C# e Flutter</tspan>, integrando</tspan>
+              <tspan x="{text_x}" dy="20"><tspan fill="#22d3ee" font-weight="600">Inteligência Artificial, RAG e Visão</tspan></tspan>
+              <tspan x="{text_x}" dy="20"><tspan fill="#22d3ee" font-weight="600">Computacional</tspan> a soluções reais.</tspan>
             </text>
 
-            <line x1="32" y1="394" x2="818" y2="394" stroke="url(#div-line)" stroke-width="1"/>
+            <line x1="32" y1="{div1_y}" x2="818" y2="{div1_y}" stroke="url(#div-line)" stroke-width="1"/>
 
             <!-- Tech Stack -->
-            <text x="32" y="418" font-family="-apple-system,BlinkMacSystemFont,Segoe UI,Helvetica,Arial,sans-serif" font-size="10.5" font-weight="700" letter-spacing="2" fill="#a78bfa">TECH STACK &amp; FERRAMENTAS</text>
+            <text x="32" y="{tech_title_y}" font-family="-apple-system,BlinkMacSystemFont,Segoe UI,Helvetica,Arial,sans-serif" font-size="10.5" font-weight="700" letter-spacing="2" fill="#a78bfa">TECH STACK &amp; FERRAMENTAS</text>
             <image href="{icons_uri}" x="{icons_x:.1f}" y="{icons_y:.1f}" width="{target_iw:.1f}" height="{target_ih:.1f}"/>
             {"".join(badges_svg)}
 
@@ -463,4 +483,4 @@ jobs:
           git config user.name "github-actions[bot]"
           git config user.email "github-actions[bot]@users.noreply.github.com"
           git add profile-card.svg
-          git diff --staged --quiet || (git commit -m "chore: adicionar seção sobre mim com foto brain.jpg" && git push)
+          git diff --staged --quiet || (git commit -m "chore: exibir foto brain.jpg inteira sem cortes" && git push)
