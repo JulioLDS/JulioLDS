@@ -1,0 +1,219 @@
+name: Gerar Cartão Unificado do Perfil
+
+on:
+  schedule:
+    - cron: "0 0 * * *"
+  workflow_dispatch:
+
+permissions:
+  contents: write
+
+jobs:
+  build-profile:
+    runs-on: ubuntu-latest
+    steps:
+      - name: Baixar repositório
+        uses: actions/checkout@v4
+
+      - name: Gerar profile-card.svg
+        env:
+          GITHUB_TOKEN: ${{ secrets.GITHUB_TOKEN }}
+        run: |
+          python3 - << 'EOF'
+          import os, json, html, urllib.request
+
+          user = "JulioLDS"
+          token = os.environ["GITHUB_TOKEN"]
+          headers = {
+              "Authorization": f"Bearer {token}",
+              "Accept": "application/vnd.github+json",
+              "User-Agent": "profile-card-action"
+          }
+
+          def get_json(url):
+              req = urllib.request.Request(url, headers=headers)
+              with urllib.request.urlopen(req) as resp:
+                  return json.loads(resp.read().decode())
+
+          user_data = get_json(f"https://api.github.com/users/{user}")
+          repos = get_json(f"https://api.github.com/users/{user}/repos?per_page=100&type=owner")
+
+          totals = {}
+          total_stars = 0
+          own_repos = 0
+
+          for r in repos:
+              if r.get("fork"):
+                  continue
+              own_repos += 1
+              total_stars += r.get("stargazers_count", 0)
+              langs = get_json(r["languages_url"])
+              for k, v in langs.items():
+                  totals[k] = totals.get(k, 0) + v
+
+          followers = user_data.get("followers", 0)
+
+          STACK = [
+              ("JavaScript", "#facc15"), ("TypeScript", "#38bdf8"), ("Python", "#60a5fa"),
+              ("Java", "#fb923c"), ("C#", "#4ade80"), ("C / C++", "#818cf8"),
+              ("Dart", "#2dd4bf"), ("Flutter", "#38bdf8"), ("HTML5", "#f87171"),
+              ("CSS3", "#c084fc"), ("Node.js", "#4ade80"), ("Django", "#34d399"),
+              ("MySQL", "#38bdf8"), ("PostgreSQL", "#818cf8"), ("MongoDB", "#4ade80"),
+              ("Supabase", "#34d399"), ("Docker", "#60a5fa"), ("Git &amp; GitHub", "#fb923c"),
+              ("Linux", "#facc15"), ("Arduino", "#2dd4bf"), ("Pandas", "#a78bfa"),
+              ("NumPy", "#38bdf8"), ("Matplotlib", "#60a5fa"), ("Postman &amp; Figma", "#f472b6")
+          ]
+
+          pills_svg = []
+          pill_w = 122
+          pill_h = 26
+          gap_x = 10.8
+          start_x = 32
+          start_y = 234
+
+          for idx, (label, dot_color) in enumerate(STACK):
+              col = idx % 6
+              row = idx // 6
+              px = start_x + col * (pill_w + gap_x)
+              py = start_y + row * 34
+              pills_svg.append(
+                  f'<rect x="{px:.1f}" y="{py}" width="{pill_w}" height="{pill_h}" rx="13" fill="#0d0c18" stroke="#282246" stroke-width="1"/>'
+                  f'<circle cx="{px + 14:.1f}" cy="{py + 13}" r="3.2" fill="{dot_color}"/>'
+                  f'<text x="{px + 24:.1f}" y="{py + 16.8}" font-family="-apple-system,BlinkMacSystemFont,Segoe UI,Helvetica,Arial,sans-serif" font-size="10.5" font-weight="500" fill="#e2e8f0">{label}</text>'
+              )
+
+          COLORS = {
+              "JavaScript": "#f43f5e", "Dart": "#2dd4bf", "Jupyter Notebook": "#fb923c",
+              "HTML": "#3b82f6", "CSS": "#a855f7", "C++": "#ec4899",
+              "CMake": "#34d399", "Python": "#fbbf24", "Java": "#f97316",
+              "C#": "#22c55e", "TypeScript": "#38bdf8", "C": "#818cf8"
+          }
+          FALLBACK = ["#f43f5e", "#2dd4bf", "#3b82f6", "#a855f7", "#fbbf24", "#fb923c", "#34d399", "#ec4899", "#38bdf8", "#818cf8"]
+
+          sorted_langs = sorted(totals.items(), key=lambda x: x[1], reverse=True)[:10]
+          grand_total = sum(v for _, v in sorted_langs) or 1
+
+          bar_w = 786
+          cur_x = 32.0
+          bar_rects = []
+          legend_items = []
+          col_w = bar_w / 5
+
+          for i, (lang, val) in enumerate(sorted_langs):
+              pct = (val / grand_total) * 100
+              w = (val / grand_total) * bar_w
+              color = COLORS.get(lang, FALLBACK[i % len(FALLBACK)])
+              bar_rects.append(f'<rect x="{cur_x:.2f}" y="506" width="{w + 0.6:.2f}" height="7" fill="{color}"/>')
+              cur_x += w
+
+              col = i % 5
+              row = i // 5
+              lx = 32 + col * col_w
+              ly = 538 + row * 24
+              safe_lang = html.escape(lang)
+              legend_items.append(
+                  f'<circle cx="{lx + 4:.1f}" cy="{ly - 4}" r="4" fill="{color}"/>'
+                  f'<text x="{lx + 14:.1f}" y="{ly}" font-family="-apple-system,BlinkMacSystemFont,Segoe UI,Helvetica,Arial,sans-serif" font-size="11.5">'
+                  f'<tspan fill="#e6edf3" font-weight="600">{safe_lang}</tspan>'
+                  f'<tspan dx="5" fill="#7d8590">{pct:.1f}%</tspan></text>'
+              )
+
+          svg = f'''<svg width="100%" height="596" viewBox="0 0 850 596" xmlns="http://www.w3.org/2000/svg">
+            <defs>
+              <radialGradient id="nebula-top-l" cx="30%" cy="15%" r="42%">
+                <stop offset="0%" stop-color="#7c3aed" stop-opacity="0.38"/>
+                <stop offset="60%" stop-color="#4c1d95" stop-opacity="0.12"/>
+                <stop offset="100%" stop-color="#08070f" stop-opacity="0"/>
+              </radialGradient>
+              <radialGradient id="nebula-top-r" cx="70%" cy="18%" r="40%">
+                <stop offset="0%" stop-color="#06b6d4" stop-opacity="0.28"/>
+                <stop offset="60%" stop-color="#0e7490" stop-opacity="0.10"/>
+                <stop offset="100%" stop-color="#08070f" stop-opacity="0"/>
+              </radialGradient>
+              <radialGradient id="nebula-mid" cx="50%" cy="68%" r="55%">
+                <stop offset="0%" stop-color="#6d28d9" stop-opacity="0.16"/>
+                <stop offset="65%" stop-color="#0891b2" stop-opacity="0.06"/>
+                <stop offset="100%" stop-color="#08070f" stop-opacity="0"/>
+              </radialGradient>
+              <linearGradient id="div-line" x1="0%" y1="0%" x2="100%" y2="0%">
+                <stop offset="0%" stop-color="#7c3aed" stop-opacity="0"/>
+                <stop offset="35%" stop-color="#8b5cf6" stop-opacity="0.45"/>
+                <stop offset="65%" stop-color="#22d3ee" stop-opacity="0.45"/>
+                <stop offset="100%" stop-color="#06b6d4" stop-opacity="0"/>
+              </linearGradient>
+              <clipPath id="outer-clip">
+                <rect x="0.5" y="0.5" width="849" height="595" rx="16"/>
+              </clipPath>
+              <clipPath id="bar-clip">
+                <rect x="32" y="506" width="{bar_w}" height="7" rx="3.5"/>
+              </clipPath>
+            </defs>
+
+            <!-- Base para evitar pontas brancas no GitHub -->
+            <rect width="850" height="596" fill="#0d1117"/>
+
+            <!-- Cartão único contínuo -->
+            <rect x="0.5" y="0.5" width="849" height="595" rx="16" fill="#08070f" stroke="#262042" stroke-width="1"/>
+
+            <g clip-path="url(#outer-clip)">
+              <rect width="850" height="596" fill="url(#nebula-top-l)"/>
+              <rect width="850" height="596" fill="url(#nebula-top-r)"/>
+              <rect width="850" height="596" fill="url(#nebula-mid)"/>
+              <circle cx="135" cy="46" r="1.1" fill="#e2e8f0" opacity="0.45"/>
+              <circle cx="290" cy="34" r="1.2" fill="#ffffff" opacity="0.35"/>
+              <circle cx="560" cy="40" r="1.0" fill="#67e8f9" opacity="0.45"/>
+              <circle cx="725" cy="68" r="0.9" fill="#a5f3fc" opacity="0.45"/>
+              <circle cx="95" cy="395" r="0.9" fill="#c4b5fd" opacity="0.3"/>
+              <circle cx="760" cy="430" r="1.0" fill="#67e8f9" opacity="0.3"/>
+            </g>
+
+            <!-- Cantoneiras HUD -->
+            <path d="M 16 32 L 16 16 L 32 16" fill="none" stroke="#7c73a8" stroke-width="1.4" stroke-linecap="round"/>
+            <path d="M 834 564 L 834 580 L 818 580" fill="none" stroke="#3b7a8c" stroke-width="1.4" stroke-linecap="round"/>
+
+            <!-- 1. Cabeçalho -->
+            <text x="425" y="76" text-anchor="middle" font-family="-apple-system,BlinkMacSystemFont,Segoe UI,Helvetica,Arial,sans-serif" font-size="30" font-weight="700" letter-spacing="9" fill="#f8fafc">JULIO LIMA</text>
+            <text x="425" y="106" text-anchor="middle" font-family="-apple-system,BlinkMacSystemFont,Segoe UI,Helvetica,Arial,sans-serif" font-size="11.5" font-weight="600" letter-spacing="3.8" fill="#c4b5fd">ANALISTA E DESENVOLVEDOR DE SISTEMAS</text>
+            <text x="425" y="132" text-anchor="middle" font-family="-apple-system,BlinkMacSystemFont,Segoe UI,Helvetica,Arial,sans-serif" font-size="10" font-weight="500" letter-spacing="2.4" fill="#94a3b8">FULL STACK  •  PYTHON &amp; IA  •  FLUTTER &amp; WEB</text>
+            <line x1="215" y1="150" x2="635" y2="150" stroke="url(#div-line)" stroke-width="1"/>
+            <text x="425" y="170" text-anchor="middle" font-family="-apple-system,BlinkMacSystemFont,Segoe UI,Helvetica,Arial,sans-serif" font-size="9" font-weight="500" letter-spacing="2.2" fill="#64748b">FATEC ADS  •  ENGENHARIA DE SOFTWARE  •  MACHINE LEARNING</text>
+
+            <line x1="32" y1="194" x2="818" y2="194" stroke="url(#div-line)" stroke-width="1"/>
+
+            <!-- 2. Tech Stack -->
+            <text x="32" y="218" font-family="-apple-system,BlinkMacSystemFont,Segoe UI,Helvetica,Arial,sans-serif" font-size="10.5" font-weight="700" letter-spacing="2" fill="#a78bfa">TECH STACK &amp; FERRAMENTAS</text>
+            {"".join(pills_svg)}
+
+            <line x1="32" y1="382" x2="818" y2="382" stroke="url(#div-line)" stroke-width="1"/>
+
+            <!-- 3. Métricas em 4 colunas (estilo ACE) -->
+            <text x="130" y="424" text-anchor="middle" font-family="-apple-system,BlinkMacSystemFont,Segoe UI,Helvetica,Arial,sans-serif" font-size="24" font-weight="700" fill="#f8fafc">{own_repos}</text>
+            <text x="130" y="443" text-anchor="middle" font-family="-apple-system,BlinkMacSystemFont,Segoe UI,Helvetica,Arial,sans-serif" font-size="9.5" font-weight="600" letter-spacing="2" fill="#94a3b8">REPOSITÓRIOS</text>
+
+            <text x="326" y="424" text-anchor="middle" font-family="-apple-system,BlinkMacSystemFont,Segoe UI,Helvetica,Arial,sans-serif" font-size="24" font-weight="700" fill="#f8fafc">{total_stars}</text>
+            <text x="326" y="443" text-anchor="middle" font-family="-apple-system,BlinkMacSystemFont,Segoe UI,Helvetica,Arial,sans-serif" font-size="9.5" font-weight="600" letter-spacing="2" fill="#94a3b8">STARS</text>
+
+            <text x="523" y="424" text-anchor="middle" font-family="-apple-system,BlinkMacSystemFont,Segoe UI,Helvetica,Arial,sans-serif" font-size="24" font-weight="700" fill="#f8fafc">{followers}</text>
+            <text x="523" y="443" text-anchor="middle" font-family="-apple-system,BlinkMacSystemFont,Segoe UI,Helvetica,Arial,sans-serif" font-size="9.5" font-weight="600" letter-spacing="2" fill="#94a3b8">SEGUIDORES</text>
+
+            <text x="720" y="424" text-anchor="middle" font-family="-apple-system,BlinkMacSystemFont,Segoe UI,Helvetica,Arial,sans-serif" font-size="24" font-weight="700" fill="#22d3ee">{len(STACK)}</text>
+            <text x="720" y="443" text-anchor="middle" font-family="-apple-system,BlinkMacSystemFont,Segoe UI,Helvetica,Arial,sans-serif" font-size="9.5" font-weight="600" letter-spacing="2" fill="#94a3b8">TECNOLOGIAS</text>
+
+            <line x1="32" y1="464" x2="818" y2="464" stroke="url(#div-line)" stroke-width="1"/>
+
+            <!-- 4. Barra de Linguagens -->
+            <text x="32" y="490" font-family="-apple-system,BlinkMacSystemFont,Segoe UI,Helvetica,Arial,sans-serif" font-size="10.5" font-weight="700" letter-spacing="2" fill="#a78bfa">STACK ANALYTICS  •  LINGUAGENS MAIS USADAS</text>
+            <g clip-path="url(#bar-clip)">{"".join(bar_rects)}</g>
+            {"".join(legend_items)}
+          </svg>'''
+
+          with open("profile-card.svg", "w", encoding="utf-8") as f:
+              f.write(svg)
+          EOF
+
+      - name: Salvar cartão unificado no repositório
+        run: |
+          git config user.name "github-actions[bot]"
+          git config user.email "github-actions[bot]@users.noreply.github.com"
+          git add profile-card.svg
+          git diff --staged --quiet || (git commit -m "chore: atualizar cartão unificado do perfil" && git push)
